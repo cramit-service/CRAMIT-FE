@@ -194,6 +194,9 @@ export function StudyViewerScreen({
       if (prev.includes(tab)) {
         return prev.length === 1 ? prev : prev.filter((t) => t !== tab);
       }
+      // 나눌 수 없는 폭에서는 탭이 전환으로 동작한다. 켜진 목록에 안 보이는 탭이
+      // 남아 있으면 그 탭을 눌렀을 때 꺼지기만 하고 화면은 그대로다.
+      if (!canSplit) return [tab];
       // 새로 켠 탭은 오른쪽에 붙는다(= 보던 탭이 제자리인 왼쪽에 남는다).
       // 이미 둘이면 가장 먼저 켠 왼쪽을 밀어내 항상 최근 둘만 남긴다.
       return prev.length < 2 ? [...prev, tab] : [prev[1], tab];
@@ -301,7 +304,8 @@ export function StudyViewerScreen({
     >
       <ViewerHeader
         chapter={chapter}
-        activeTabs={activeTabs}
+        // 선택 표시는 실제로 보이는 패널에만 둔다.
+        activeTabs={shownTabs}
         onTabToggle={toggleTab}
         focus={focus}
         onToggleFocus={toggleFocus}
