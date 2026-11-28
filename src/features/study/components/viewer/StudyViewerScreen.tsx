@@ -24,6 +24,10 @@ import { cn } from '@/shared/lib/cn';
 import { setSidebarHidden } from '@/shared/ui/Sidebar/sidebarState';
 import type { ViewerTab } from '@/shared/types/api';
 import { CONTENT_SHELL } from '@/shared/ui/pageShell';
+import {
+  isLectureMissing,
+  LectureNotFound,
+} from '@/features/project/components/LectureNotFound';
 
 // 로딩·에러 문구도 본문과 같은 폭에 둔다 — 전체 폭이면 데이터가 도착하는 순간 콘텐츠가 가로로 튄다.
 // 일반 모드는 다른 화면과 같은 콘텐츠 열(content-col)을 쓴다. 바깥 여백은 px-*가 아니라
@@ -190,13 +194,13 @@ export function StudyViewerScreen({
   // 탭은 고르는 게 아니라 켜고 끄는 것이다(시안의 이분할 화면에서 둘이 동시에 켜져 있다).
   const toggleTab = (tab: ViewerTab) =>
     setActiveTabs((prev) => {
+      // 나눌 수 없는 폭에서는 탭이 전환으로 동작한다. 켜진 목록에 안 보이는 탭이
+      // 남아 있으면 그 탭을 눌렀을 때 꺼지기만 하고 화면은 그대로다.
+      if (!canSplit) return [tab];
       // 마지막 하나까지 끄면 빈 화면이 된다. 켜진 게 하나뿐이면 그대로 둔다.
       if (prev.includes(tab)) {
         return prev.length === 1 ? prev : prev.filter((t) => t !== tab);
       }
-      // 나눌 수 없는 폭에서는 탭이 전환으로 동작한다. 켜진 목록에 안 보이는 탭이
-      // 남아 있으면 그 탭을 눌렀을 때 꺼지기만 하고 화면은 그대로다.
-      if (!canSplit) return [tab];
       // 새로 켠 탭은 오른쪽에 붙는다(= 보던 탭이 제자리인 왼쪽에 남는다).
       // 이미 둘이면 가장 먼저 켠 왼쪽을 밀어내 항상 최근 둘만 남긴다.
       return prev.length < 2 ? [...prev, tab] : [prev[1], tab];
@@ -209,6 +213,14 @@ export function StudyViewerScreen({
   // 뭉뚱그려 falsy로 판단하면 조회에 실패해도 "불러오는 중…"에서 멈춘다.
   if (queries.some((q) => q.isPending)) {
     return <div className={`${PAGE_SHELL} text-gray-500`}>불러오는 중…</div>;
+  }
+
+  if (isLectureMissing(projectQuery.error)) {
+    return (
+      <div className={PAGE_SHELL}>
+        <LectureNotFound />
+      </div>
+    );
   }
 
   if (queries.some((q) => q.isError)) {

@@ -16,6 +16,7 @@ import { FileDropzone } from './FileDropzone';
 import { RecordingSlot } from './RecordingSlot';
 import { ChapterUploadOverlay } from './ChapterUploadOverlay';
 import { CONTENT_SHELL } from '@/shared/ui/pageShell';
+import { isLectureMissing, LectureNotFound } from './LectureNotFound';
 
 // 로딩·에러 문구도 본문과 같은 폭에 둔다 — 데이터가 도착하는 순간 콘텐츠가 가로로 튀지 않게.
 const PAGE_SHELL = CONTENT_SHELL;
@@ -104,6 +105,14 @@ export function NewChapterScreen({ projectId }: NewChapterScreenProps) {
 
   if (projectQuery.isPending || chaptersQuery.isPending) {
     return <div className={`${PAGE_SHELL} text-gray-500`}>불러오는 중…</div>;
+  }
+
+  if (isLectureMissing(projectQuery.error)) {
+    return (
+      <div className={PAGE_SHELL}>
+        <LectureNotFound />
+      </div>
+    );
   }
 
   // 목록 조회가 실패하면 chapters가 빈 배열이 되어 주차 번호를 1부터 다시 매긴다.
