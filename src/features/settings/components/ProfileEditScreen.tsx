@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { checkNickname } from '@/features/auth/api';
+import { unavailableNicknameMessage } from '@/features/auth/lib/nickname';
 import {
   useMyProfile,
   useUpdateNickname,
@@ -161,7 +162,12 @@ export function ProfileEditScreen() {
             }}
             placeholder="닉네임을 입력해 주세요."
             disabled={updateMutation.isPending}
-            error={status === 'taken' ? '사용 중인 닉네임이에요.' : undefined}
+            // 틀림 문구는 아래 문구 자리에 둔다 — 칸 아래에 생기면 중복확인 버튼이 그만큼
+            // 내려간다. 테두리만 Input이 그린다.
+            invalid={status === 'taken'}
+            {...((formError || status === 'taken') && {
+              'aria-describedby': 'profile-nickname-message',
+            })}
           />
         </div>
         <Button
@@ -173,19 +179,35 @@ export function ProfileEditScreen() {
         </Button>
       </div>
 
-      {/* 쓸 수 있다는 말은 틀림이 아니라 상태다 — §2의 sky-ink가 "글자만으로 된 상태"다.
-          틀림(사용 중)은 Input이 자기 error로 그린다. */}
-      {status === 'available' && (
-        <p role="status" className="text-body-sm text-sky-ink mt-2">
-          사용 가능한 닉네임이에요.
-        </p>
-      )}
-
-      {formError && (
-        <p role="alert" className="text-body-sm text-red-ink mt-3">
-          {formError}
-        </p>
-      )}
+      {/* 문구가 없을 때도 한 줄 자리를 비워 둔다. 화면이 세로 가운데 정렬이라 문구가
+          생겼다 사라질 때마다 아바타부터 버튼까지 통째로 위아래로 움직인다.
+          저장 실패는 확인이 통과한 뒤에 오므로 "사용 가능"보다 먼저 보인다. */}
+      <div className="text-body-sm mt-2">
+        {formError ? (
+          <p
+            id="profile-nickname-message"
+            role="alert"
+            className="text-red-ink"
+          >
+            {formError}
+          </p>
+        ) : status === 'taken' ? (
+          <p
+            id="profile-nickname-message"
+            role="alert"
+            className="text-red-ink"
+          >
+            {unavailableNicknameMessage(value)}
+          </p>
+        ) : status === 'available' ? (
+          // 쓸 수 있다는 말은 틀림이 아니라 상태다 — §2의 sky-ink가 "글자만으로 된 상태"다.
+          <p role="status" className="text-sky-ink">
+            사용 가능한 닉네임이에요.
+          </p>
+        ) : (
+          <span aria-hidden>{'\u00a0'}</span>
+        )}
+      </div>
 
       {/* 시안은 366×76 두 개가 폭을 반씩 나눈다. §4는 버튼 폭을 라벨이 정한다고 두었고
           (순위는 채움과 위치가 말한다), 이 앱의 모든 폼이 오른쪽 끝에 취소·확정 순으로

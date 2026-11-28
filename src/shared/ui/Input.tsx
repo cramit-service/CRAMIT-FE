@@ -25,12 +25,16 @@ type InputProps = Omit<
 > & {
   /** 틀렸다는 말. 테두리를 빨갛게 만들고 아래에 그대로 적는다. */
   error?: string;
+  /** 빨간 테두리만. 틀렸다는 말을 칸 아래가 아닌 다른 자리에 둘 때 쓴다 —
+   *  그 말과의 연결(aria-describedby)은 부르는 쪽이 건다. */
+  invalid?: boolean;
 } & Naming;
 
 export function Input({
   label,
   icon,
   error,
+  invalid = false,
   id,
   disabled,
   // 라벨의 별표와 <input required>를 하나가 몬다. 꺼내 쓰되 input에도 그대로 넘긴다.
@@ -40,6 +44,7 @@ export function Input({
   const autoId = useId();
   const inputId = id ?? autoId;
   const errorId = `${inputId}-error`;
+  const isInvalid = !!error || invalid;
 
   return (
     <div className="flex w-full flex-col gap-2">
@@ -65,7 +70,7 @@ export function Input({
         className={cn(
           FIELD_BOX,
           // 채움이 필드다. 테두리는 할 말이 있을 때만 나온다 — 파랑은 포커스, 빨강은 틀림.
-          error && FIELD_INVALID,
+          isInvalid && FIELD_INVALID,
           disabled && 'cursor-not-allowed',
         )}
       >
@@ -79,7 +84,7 @@ export function Input({
           id={inputId}
           disabled={disabled}
           required={required}
-          aria-invalid={error ? true : undefined}
+          aria-invalid={isInvalid ? true : undefined}
           aria-describedby={error ? errorId : undefined}
           className={cn(
             // min-w-0 없으면 input의 기본 너비(size 속성 20자)가 최소폭이 되어

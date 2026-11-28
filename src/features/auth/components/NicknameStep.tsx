@@ -2,6 +2,7 @@
 // src/features/auth/components/NicknameStep.tsx
 import { useEffect, useRef } from 'react';
 import { checkNickname } from '@/features/auth/api';
+import { unavailableNicknameMessage } from '@/features/auth/lib/nickname';
 import { Button } from '@/shared/ui/Button';
 import { Input } from '@/shared/ui/Input';
 
@@ -34,6 +35,12 @@ export function NicknameStep({
   );
 
   const canCheck = nickname.trim().length > 0;
+  const messageId =
+    status === 'taken'
+      ? 'nickname-taken'
+      : status === 'failed'
+        ? 'nickname-check-failed'
+        : null;
 
   const handleCheck = async () => {
     // 이미 통과한 닉네임은 다시 묻지 않는다. 버튼을 끄면 누른 자리의 키보드 포커스를 잃는다.
@@ -82,11 +89,10 @@ export function NicknameStep({
               onNicknameChange(e.target.value);
             }}
             placeholder="닉네임을 입력해 주세요."
-            error={status === 'taken' ? '사용 중인 닉네임이에요.' : undefined}
-            // undefined를 넘기면 Input이 error에 건 연결까지 덮어써서, 필요할 때만 넘긴다.
-            {...(status === 'failed' && {
-              'aria-describedby': 'nickname-check-failed',
-            })}
+            // 틀림 문구는 Input의 error로 넘기지 않고 아래 문구 자리에 둔다. 줄이 items-end라
+            // 칸 아래에 문구가 생기면 그만큼 중복확인 버튼이 내려간다. 테두리만 Input이 그린다.
+            invalid={status === 'taken'}
+            {...(messageId && { 'aria-describedby': messageId })}
           />
         </div>
         <Button rank="secondary" onClick={handleCheck} disabled={!canCheck}>
@@ -94,23 +100,28 @@ export function NicknameStep({
         </Button>
       </div>
 
-      {/* 쓸 수 있다는 말은 틀림이 아니라 상태다 — §2의 sky-ink가 "글자만으로 된 상태"다.
-          틀림(사용 중)은 Input이 자기 error로 그린다. */}
-      {status === 'available' && (
-        <p role="status" className="text-body-sm text-sky-ink mt-2">
-          사용 가능한 닉네임이에요.
-        </p>
-      )}
-      {/* 입력이 틀린 게 아니라 확인을 못 한 것이라 칸의 error가 아니라 따로 알린다. */}
-      {status === 'failed' && (
-        <p
-          id="nickname-check-failed"
-          role="alert"
-          className="text-body-sm text-red-ink mt-2"
-        >
-          중복을 확인하지 못했어요. 잠시 후 다시 시도해 주세요.
-        </p>
-      )}
+      {/* 문구가 없을 때도 한 줄 자리를 비워 둔다. 화면이 세로 가운데 정렬이라 문구가
+          생겼다 사라질 때마다 제목부터 버튼까지 통째로 위아래로 움직인다. */}
+      <div className="text-body-sm mt-2">
+        {/* 쓸 수 있다는 말은 틀림이 아니라 상태다 — §2의 sky-ink가 "글자만으로 된 상태"다. */}
+        {status === 'available' && (
+          <p role="status" className="text-sky-ink">
+            사용 가능한 닉네임이에요.
+          </p>
+        )}
+        {status === 'taken' && (
+          <p id="nickname-taken" role="alert" className="text-red-ink">
+            {unavailableNicknameMessage(nickname)}
+          </p>
+        )}
+        {/* 입력이 틀린 게 아니라 확인을 못 한 것이라 칸을 빨갛게 하지 않는다. */}
+        {status === 'failed' && (
+          <p id="nickname-check-failed" role="alert" className="text-red-ink">
+            중복을 확인하지 못했어요. 잠시 후 다시 시도해 주세요.
+          </p>
+        )}
+        {status === 'idle' && <span aria-hidden>{'\u00a0'}</span>}
+      </div>
     </div>
   );
 }
