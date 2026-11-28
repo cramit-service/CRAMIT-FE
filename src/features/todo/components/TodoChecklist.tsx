@@ -53,9 +53,14 @@ interface TodoChecklistProps {
    * 두 열의 하단이 맞지만, 학습 뷰어의 탭 자리에서는 판이 남은 공간을 채운다.
    */
   fill?: boolean;
+  /** 추가하기로 연 폼에 미리 골라 둘 강의·주차. */
+  createDefaults?: { projectId: number; chapterId: number };
 }
 
-export function TodoChecklist({ fill = false }: TodoChecklistProps = {}) {
+export function TodoChecklist({
+  fill = false,
+  createDefaults,
+}: TodoChecklistProps = {}) {
   const { data: todos, isLoading, isError } = useTodos();
   const { filter } = useTodoFilter();
   const toggleMutation = useToggleTodo();
@@ -174,6 +179,7 @@ export function TodoChecklist({ fill = false }: TodoChecklistProps = {}) {
   const modal = editing !== null && (
     <TodoFormModal
       todo={editing === 'create' ? undefined : editing}
+      defaults={createDefaults}
       onClose={() => setEditing(null)}
     />
   );

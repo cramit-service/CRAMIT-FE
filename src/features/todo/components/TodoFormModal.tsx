@@ -24,6 +24,8 @@ import {
 interface TodoFormModalProps {
   /** 있으면 수정 모드(1:2137), 없으면 추가 모드(1:1946). 두 시안의 필드 구성은 같다. */
   todo?: Todo;
+  /** 추가 모드에서 강의·주차를 미리 골라 둔다. 학습 뷰어의 TODO 탭이 지금 주차를 넘긴다. */
+  defaults?: { projectId: number; chapterId: number };
   onClose: () => void;
 }
 
@@ -35,7 +37,7 @@ const NONE = '';
 const toId = (value: string) => (value === NONE ? null : Number(value));
 
 // TODO 추가·수정 모달.
-export function TodoFormModal({ todo, onClose }: TodoFormModalProps) {
+export function TodoFormModal({ todo, defaults, onClose }: TodoFormModalProps) {
   const fieldId = useId();
   const isEdit = todo !== undefined;
 
@@ -47,10 +49,10 @@ export function TodoFormModal({ todo, onClose }: TodoFormModalProps) {
   const [dueDate, setDueDate] = useState(todo?.dueDate ?? '');
   const [dueTime, setDueTime] = useState(todo?.dueTime ?? '');
   const [projectId, setProjectId] = useState(
-    todo?.projectId?.toString() ?? NONE,
+    (todo?.projectId ?? defaults?.projectId)?.toString() ?? NONE,
   );
   const [chapterId, setChapterId] = useState(
-    todo?.chapterId?.toString() ?? NONE,
+    (todo?.chapterId ?? defaults?.chapterId)?.toString() ?? NONE,
   );
   const [memo, setMemo] = useState(todo?.memo ?? '');
   const [formError, setFormError] = useState<string | null>(null);
@@ -85,7 +87,11 @@ export function TodoFormModal({ todo, onClose }: TodoFormModalProps) {
     () =>
       (chapters ?? []).map((c) => ({
         value: String(c.chapterId),
-        label: `Chapter ${c.chapterNumber} · ${c.title}`,
+        // 기본 제목이 "N주차"라 그대로면 "3주차 · 3주차"가 된다. 제목이 다를 때만 붙인다.
+        label:
+          c.title === '' || c.title === `${c.chapterNumber}주차`
+            ? `${c.chapterNumber}주차`
+            : `${c.chapterNumber}주차 · ${c.title}`,
       })),
     [chapters],
   );

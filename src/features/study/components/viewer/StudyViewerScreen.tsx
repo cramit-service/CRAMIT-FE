@@ -288,7 +288,7 @@ export function StudyViewerScreen({
         // 하나뿐이라 탭 안에서 감싼다.
         return (
           <TodoFilterProvider>
-            <TodoChecklist fill />
+            <TodoChecklist fill createDefaults={{ projectId, chapterId }} />
           </TodoFilterProvider>
         );
     }
