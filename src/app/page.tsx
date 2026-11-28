@@ -5,10 +5,12 @@ import { WhySection } from '@/features/landing/components/WhySection';
 import { Chapters } from '@/features/landing/components/Chapters';
 import { FinalCtaSection } from '@/features/landing/components/FinalCtaSection';
 import { Logo } from '@/shared/ui/Logo';
+import { RedirectIfSignedIn } from '@/features/auth/components/RedirectIfSignedIn';
 
 export default function LandingPage() {
   return (
     <>
+      <RedirectIfSignedIn />
       <LandingHeader />
       <main>
         <HeroSection />
