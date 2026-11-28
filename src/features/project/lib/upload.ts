@@ -49,13 +49,20 @@ export function formatFileSize(bytes: number): string {
   return `${(bytes / MB).toFixed(1)}MB`;
 }
 
+// 받침이 있으면 "은", 없으면 "는". "강의 자료는", "음성 파일은".
+function topicParticle(word: string): string {
+  const code = word.charCodeAt(word.length - 1) - 0xac00;
+  const hasFinal = code >= 0 && code <= 11171 && code % 28 !== 0;
+  return hasFinal ? '은' : '는';
+}
+
 // 통과하면 null, 걸리면 사용자에게 보여줄 문구를 돌려준다.
 export function validateUpload(file: File, kind: UploadKind): string | null {
   const spec = UPLOAD_SPEC[kind];
 
   const lower = file.name.toLowerCase();
   if (!spec.extensions.some((ext) => lower.endsWith(ext))) {
-    return `${spec.label}는 ${spec.extensions.join(', ')} 파일만 올릴 수 있어요.`;
+    return `${spec.label}${topicParticle(spec.label)} ${spec.extensions.join(', ')} 파일만 올릴 수 있어요.`;
   }
   if (file.size > spec.maxBytes) {
     return `파일이 너무 커요. ${formatFileSize(spec.maxBytes)}까지 올릴 수 있어요. (현재 ${formatFileSize(file.size)})`;
