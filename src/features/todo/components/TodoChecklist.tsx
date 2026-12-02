@@ -179,7 +179,8 @@ export function TodoChecklist({
   const modal = editing !== null && (
     <TodoFormModal
       todo={editing === 'create' ? undefined : editing}
-      defaults={createDefaults}
+      // 수정할 때 넘기면 연결 없는 TODO의 null이 지금 강의·주차로 채워진다.
+      defaults={editing === 'create' ? createDefaults : undefined}
       onClose={() => setEditing(null)}
     />
   );
