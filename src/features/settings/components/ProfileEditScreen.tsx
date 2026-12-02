@@ -159,6 +159,7 @@ export function ProfileEditScreen() {
               setNickname(e.target.value);
               // 글자가 바뀌면 이전 확인 결과는 더 이상 이 닉네임의 것이 아니다.
               setStatus('idle');
+              setFormError(null);
             }}
             placeholder="닉네임을 입력해 주세요."
             disabled={updateMutation.isPending}
