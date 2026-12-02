@@ -87,11 +87,9 @@ export function TodoFormModal({ todo, defaults, onClose }: TodoFormModalProps) {
     () =>
       (chapters ?? []).map((c) => ({
         value: String(c.chapterId),
-        // 기본 제목이 "N주차"라 그대로면 "3주차 · 3주차"가 된다. 제목이 다를 때만 붙인다.
-        label:
-          c.title === '' || c.title === `${c.chapterNumber}주차`
-            ? `${c.chapterNumber}주차`
-            : `${c.chapterNumber}주차 · ${c.title}`,
+        // chapterNumber는 주차를 지우면 당겨지는 순번이라, 등록할 때 굳은 "N주차" 제목과
+        // 어긋날 수 있다. 제목만 쓰고, 비었을 때만 순번으로 대신한다.
+        label: c.title || `${c.chapterNumber}주차`,
       })),
     [chapters],
   );
