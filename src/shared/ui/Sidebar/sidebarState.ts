@@ -13,10 +13,15 @@ let fallback = true;
 const NARROW = '(max-width: 767px)';
 let choseThisSession = false;
 
+// 폭이 기준을 넘나들 때도 알려야 getSidebarExpanded를 다시 읽는다. 안 그러면 폰을
+// 가로로 돌려도 접힌 채로 있다가 다른 리렌더 때 갑자기 펼쳐진다.
 export function subscribeSidebar(listener: () => void) {
   listeners.add(listener);
+  const narrow = window.matchMedia(NARROW);
+  narrow.addEventListener('change', listener);
   return () => {
     listeners.delete(listener);
+    narrow.removeEventListener('change', listener);
   };
 }
 
