@@ -39,7 +39,8 @@ export function RedirectIfSignedIn() {
       .then((completed) => {
         if (!cancelled) router.replace(completed ? '/home' : '/onboarding');
       })
-      // 확인하지 못하면 어디로도 보내지 않는다. 랜딩·로그인은 그대로 쓸 수 있다.
+      // 확인하지 못하면(네트워크 등) 어디로도 보내지 않는다. 서버가 재발급까지 거절하면
+      // apiClient가 /login으로 보낸다 — #208에서 리다이렉트 없는 재발급과 함께 다룬다.
       .catch(() => {});
     return () => {
       cancelled = true;

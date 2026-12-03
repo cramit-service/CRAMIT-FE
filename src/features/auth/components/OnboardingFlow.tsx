@@ -42,7 +42,8 @@ export function OnboardingFlow() {
     setFormError(null);
 
     if (step === 'terms') {
-      // 토큰을 남기면 로그인 화면이 로그인한 사람으로 보고 홈으로 보내, 온보딩을 건너뛰게 된다.
+      // 토큰을 남기면 로그인 화면이 온보딩을 안 끝낸 사람으로 보고 /onboarding으로 되돌려 보내,
+      // 로그인 화면으로 나갈 수 없다.
       clearAccessToken();
       router.push('/login');
       return;
