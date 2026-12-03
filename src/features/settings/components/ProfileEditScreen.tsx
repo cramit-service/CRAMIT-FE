@@ -80,6 +80,8 @@ export function ProfileEditScreen() {
     e.preventDefault();
     if (!canSubmit) return;
     setFormError(null);
+    // 저장 중에 앞서 누른 중복확인이 돌아와 status를 바꾸면 저장 결과와 문구가 엇갈린다.
+    requestId.current += 1;
     updateMutation.mutate(value.trim(), {
       onSuccess: () => router.push('/settings/profile'),
       onError: (error) => {
