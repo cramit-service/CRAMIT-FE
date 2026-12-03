@@ -4,6 +4,7 @@ import type {
   OnboardingProfileRequest,
   Term,
   User,
+  UserProfileResponse,
 } from '@/shared/types/api';
 import { apiClient, BASE_URL } from '@/shared/lib/apiClient';
 import { setAccessToken } from '@/shared/lib/authToken';
@@ -86,4 +87,11 @@ export async function registerOnboardingProfile(
     ...payload,
     nickname: payload.nickname.trim(),
   });
+}
+
+// 로그인한 채로 랜딩·로그인에 온 사람을 홈과 온보딩 중 어디로 보낼지 정할 때 쓴다.
+// 설정 쪽 getMyProfile은 화면에 필요 없는 onboardingCompleted를 버려서 따로 읽는다.
+export async function isOnboardingCompleted(): Promise<boolean> {
+  const res = await apiClient.get<UserProfileResponse>('/users/me/profile');
+  return res.onboardingCompleted;
 }

@@ -6,6 +6,10 @@ import { useChapters } from '@/features/study/hooks/useChapters';
 import { ProjectHeader } from './ProjectHeader';
 import { ChapterCard } from './ChapterCard';
 import { PAGE_PAD } from '@/shared/ui/pageShell';
+import {
+  isLectureMissing,
+  LectureNotFound,
+} from '@/features/project/components/LectureNotFound';
 
 // 콘텐츠 폭은 홈·강의 목록과 같은 1512 (CLAUDE.md 4-4). 바깥 여백은 남는 공간이 갖는다.
 // 로딩·에러 문구도 같은 폭에 둔다 — 전체 폭이면 데이터가 도착하는 순간 콘텐츠가 가로로 튄다.
@@ -23,6 +27,7 @@ export function ChapterDetailScreen({ projectId }: { projectId: number }) {
     data: project,
     isLoading: projectLoading,
     isError: projectError,
+    error: projectErrorDetail,
   } = useProjectDetail(projectId);
   const {
     data: chapters,
@@ -34,6 +39,14 @@ export function ChapterDetailScreen({ projectId }: { projectId: number }) {
     return (
       <PageShell>
         <p className="text-gray-500">불러오는 중…</p>
+      </PageShell>
+    );
+  }
+
+  if (isLectureMissing(projectErrorDetail)) {
+    return (
+      <PageShell>
+        <LectureNotFound />
       </PageShell>
     );
   }

@@ -16,6 +16,7 @@ import { FileDropzone } from './FileDropzone';
 import { RecordingSlot } from './RecordingSlot';
 import { ChapterUploadOverlay } from './ChapterUploadOverlay';
 import { CONTENT_SHELL } from '@/shared/ui/pageShell';
+import { isLectureMissing, LectureNotFound } from './LectureNotFound';
 
 // 로딩·에러 문구도 본문과 같은 폭에 둔다 — 데이터가 도착하는 순간 콘텐츠가 가로로 튀지 않게.
 const PAGE_SHELL = CONTENT_SHELL;
@@ -27,7 +28,7 @@ interface NewChapterScreenProps {
 // 새 주차 등록 화면. 모달을 띄우는 대신 학습 화면 자리로 바로 들어와서, 여기서 자료를 올린다.
 // 수업을 들으면서 쓰는 동선이라 모달에 갇히지 않는 게 중요하다(#107).
 //
-// 제목·수강 날짜는 묻지 않는다 — 제목은 "강의명 N"을 기본값으로 붙여 두고
+// 제목·수강 날짜는 묻지 않는다 — 제목은 "N주차"를 기본값으로 붙여 두고
 // (학습 화면 헤더에서 눌러 고친다), 날짜는 오늘로 둔다.
 export function NewChapterScreen({ projectId }: NewChapterScreenProps) {
   const router = useRouter();
@@ -48,15 +49,18 @@ export function NewChapterScreen({ projectId }: NewChapterScreenProps) {
   useEffect(() => () => abortRef.current?.abort(), []);
 
   const chapters = chaptersQuery.data ?? [];
-  // 제목에 붙는 숫자 = 지금 있는 주차 갯수 + 1.
+  // 제목에 붙는 숫자 = 기존 "N주차" 제목의 최댓값과 주차 갯수 중 큰 쪽 + 1.
+  // 갯수만 보면 1·2·3주차에서 2주차를 지웠을 때 "3주차"가 또 생긴다.
   // 서버가 매기는 chapterNumber와는 다른 값일 수 있다. 이 숫자는 순서를 주장하지 않는
   // 라벨이고, 제목 자체가 사람이 눌러 고치는 값이라 어긋나도 한 번의 클릭으로 끝난다.
-  const nextCount = chapters.length + 1;
-  // 제목 기본값. 화면의 제목과 저장되는 제목이 같은 조각에서 나와야 한다 —
-  // 제목 줄은 긴 강의명을 자르느라 둘로 쪼개 그리지만 값은 이 하나다.
-  const defaultTitle = projectQuery.data
-    ? `${projectQuery.data.title} ${nextCount}`
-    : '';
+  const nextCount =
+    Math.max(
+      chapters.length,
+      ...chapters.map((c) => Number(/^(\d+)주차$/.exec(c.title)?.[1] ?? 0)),
+    ) + 1;
+  // 제목 기본값. 화면의 제목과 저장되는 제목이 이 하나에서 나온다.
+  // 강의명은 넣지 않는다 — 요약 파일명이 "강의명_주차 제목_요약.md"라 강의명이 두 번 들어간다.
+  const defaultTitle = `${nextCount}주차`;
 
   const isPending = createChapter.isPending;
   const canSubmit =
@@ -108,6 +112,14 @@ export function NewChapterScreen({ projectId }: NewChapterScreenProps) {
     return <div className={`${PAGE_SHELL} text-gray-500`}>불러오는 중…</div>;
   }
 
+  if (isLectureMissing(projectQuery.error)) {
+    return (
+      <div className={PAGE_SHELL}>
+        <LectureNotFound />
+      </div>
+    );
+  }
+
   // 목록 조회가 실패하면 chapters가 빈 배열이 되어 주차 번호를 1부터 다시 매긴다.
   // 이미 6주차까지 있는 강의에 Chapter 1을 또 만들게 되므로 오류로 다룬다.
   if (projectQuery.isError || chaptersQuery.isError || !projectQuery.data) {
@@ -135,22 +147,16 @@ export function NewChapterScreen({ projectId }: NewChapterScreenProps) {
           탭은 아직 열 게 없어 잠가 두지만, 무엇이 생길지는 미리 보여준다. */}
       <header className="flex flex-col gap-6">
         {/* 여기 적힌 것이 곧 이 주차의 제목이 된다 — 업로드가 끝나면 학습 화면 헤더에
-            같은 글자가 들어가 있고, 거기서 눌러 고친다. 전에는 "Chapter N"을 보여주고
-            제목은 빈 값으로 만들어서, 학습 화면이 "제목 추가"부터 시작했다.
-            강의명을 제목이 말하므로 오른쪽 끝의 강의명·교수명·날짜 줄은 지웠다.
-            숫자를 강의명과 한 덩어리로 자르면 긴 강의명에서 숫자가 먼저 잘린다. */}
-        <h1 className="text-heading-md flex min-w-0 items-baseline font-semibold text-gray-800">
-          <span className="min-w-0 truncate">{projectQuery.data.title}</span>
-          {/* 간격을 gap이 아니라 진짜 공백으로 둔다 — gap이면 보조기기가 두 span을
-              붙여 "알고리즘7주차"로 읽는다.
-              whitespace-pre가 그 공백을 지킨다. h1이 flex라 두 span이 플렉스 아이템이
-              되는데, 플렉스 아이템의 선행 공백은 지워진다 — textContent에는 남아서
-              보조기기는 "알고리즘 7"로 읽고 화면에서만 붙어 있었다. */}
-          <span className="shrink-0 whitespace-pre"> {nextCount}</span>
-        </h1>
+            같은 글자가 들어가 있고, 거기서 눌러 고친다. */}
+        {/* 제목에 강의명이 없어서, 어느 강의에 올리는지는 뷰어의 날짜 자리에 적는다. */}
+        <div className="flex flex-col gap-2">
+          <h1 className="text-heading-md font-semibold text-gray-800">
+            {defaultTitle}
+          </h1>
+          <p className="text-label text-gray-500">{projectQuery.data.title}</p>
+        </div>
 
-        {/* 타이틀 → 컨트롤 24는 header의 gap이 갖는다. 세부 줄이 없는 화면이라
-            자식에게 마진을 주면 그 마진이 첫 자식에게 남는다. */}
+        {/* 타이틀 → 컨트롤 24는 header의 gap이 갖는다. 뷰어 헤더와 같은 뼈대다. */}
         <div>
           <ViewerTabs activeTabs={[]} onToggle={() => {}} locked />
         </div>

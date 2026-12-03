@@ -50,6 +50,12 @@ export function EditableText({
   const commit = () => {
     if (saving) return;
     const next = draft.trim();
+    // 다 지우고 확정하면 지우기 전 값으로 되돌린다. 빈 값을 그대로 보내면 편집 칸이
+    // 아무 말 없이 열린 채로 남았다.
+    if (next === '') {
+      cancel();
+      return;
+    }
     if (next === value) {
       setEditing(false);
       return;

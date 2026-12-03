@@ -10,6 +10,7 @@ import { PlanStep } from './PlanStep';
 import { registerOnboardingProfile } from '@/features/auth/api';
 import { useTerms } from '@/features/auth/hooks/useTerms';
 import { ApiRequestError } from '@/shared/lib/apiClient';
+import { clearAccessToken } from '@/shared/lib/authToken';
 import type { PlanId } from '@/shared/types/api';
 
 type Step = 'terms' | 'nickname' | 'plan';
@@ -41,6 +42,9 @@ export function OnboardingFlow() {
     setFormError(null);
 
     if (step === 'terms') {
+      // 토큰을 남기면 로그인 화면이 온보딩을 안 끝낸 사람으로 보고 /onboarding으로 되돌려 보내,
+      // 로그인 화면으로 나갈 수 없다.
+      clearAccessToken();
       router.push('/login');
       return;
     }
