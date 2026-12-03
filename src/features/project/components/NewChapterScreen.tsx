@@ -156,8 +156,7 @@ export function NewChapterScreen({ projectId }: NewChapterScreenProps) {
           <p className="text-label text-gray-500">{projectQuery.data.title}</p>
         </div>
 
-        {/* 타이틀 → 컨트롤 24는 header의 gap이 갖는다. 세부 줄이 없는 화면이라
-            자식에게 마진을 주면 그 마진이 첫 자식에게 남는다. */}
+        {/* 타이틀 → 컨트롤 24는 header의 gap이 갖는다. 뷰어 헤더와 같은 뼈대다. */}
         <div>
           <ViewerTabs activeTabs={[]} onToggle={() => {}} locked />
         </div>
