@@ -182,8 +182,9 @@ export function ProfileEditScreen() {
 
       {/* 문구가 없을 때도 한 줄 자리를 비워 둔다. 화면이 세로 가운데 정렬이라 문구가
           생겼다 사라질 때마다 아바타부터 버튼까지 통째로 위아래로 움직인다.
-          저장 실패는 확인이 통과한 뒤에 오므로 "사용 가능"보다 먼저 보인다. */}
-      <div className="text-body-sm mt-2">
+          저장 실패는 확인이 통과한 뒤에 오므로 "사용 가능"보다 먼저 보인다.
+          폰 폭에서는 실패 문구가 두 줄로 접혀서 두 줄 자리를 잡는다. */}
+      <div className="text-body-sm mt-2 max-md:min-h-12">
         {formError ? (
           <p
             id="profile-nickname-message"

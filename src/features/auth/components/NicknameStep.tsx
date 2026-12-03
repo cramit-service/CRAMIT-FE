@@ -101,8 +101,9 @@ export function NicknameStep({
       </div>
 
       {/* 문구가 없을 때도 한 줄 자리를 비워 둔다. 화면이 세로 가운데 정렬이라 문구가
-          생겼다 사라질 때마다 제목부터 버튼까지 통째로 위아래로 움직인다. */}
-      <div className="text-body-sm mt-2">
+          생겼다 사라질 때마다 제목부터 버튼까지 통째로 위아래로 움직인다.
+          폰 폭에서는 확인 실패 문구가 두 줄로 접혀서 두 줄 자리를 잡는다. */}
+      <div className="text-body-sm mt-2 max-md:min-h-12">
         {/* 쓸 수 있다는 말은 틀림이 아니라 상태다 — §2의 sky-ink가 "글자만으로 된 상태"다. */}
         {status === 'available' && (
           <p role="status" className="text-sky-ink">
