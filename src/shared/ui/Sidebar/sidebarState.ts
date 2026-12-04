@@ -8,15 +8,25 @@ const STORAGE_KEY = 'cramit:sidebar-expanded';
 const listeners = new Set<() => void>();
 // 저장소가 막힌 환경(사생활 보호 모드 등)에서 이번 세션 동안만 쓰는 값
 let fallback = true;
+// 좁은 화면에서는 저장된 값과 상관없이 접힌 채로 시작한다. 폰(390)에서 펼친 사이드바가
+// 화면 절반을 차지해 본문이 잘린다. 이번 세션에 직접 펼치거나 접으면 그 뒤로는 그 값을 따른다.
+const NARROW = '(max-width: 767px)';
+let choseThisSession = false;
 
+// 폭이 기준을 넘나들 때도 알려야 getSidebarExpanded를 다시 읽는다. 안 그러면 폰을
+// 가로로 돌려도 접힌 채로 있다가 다른 리렌더 때 갑자기 펼쳐진다.
 export function subscribeSidebar(listener: () => void) {
   listeners.add(listener);
+  const narrow = window.matchMedia(NARROW);
+  narrow.addEventListener('change', listener);
   return () => {
     listeners.delete(listener);
+    narrow.removeEventListener('change', listener);
   };
 }
 
 export function getSidebarExpanded() {
+  if (!choseThisSession && window.matchMedia(NARROW).matches) return false;
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY);
     if (saved !== null) return saved !== '0';
@@ -32,6 +42,7 @@ export function getSidebarExpandedOnServer() {
 }
 
 export function setSidebarExpanded(next: boolean) {
+  choseThisSession = true;
   fallback = next;
   try {
     window.localStorage.setItem(STORAGE_KEY, next ? '1' : '0');

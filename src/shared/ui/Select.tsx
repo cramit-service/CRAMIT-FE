@@ -114,7 +114,12 @@ export function Select<T extends string>({
         <ul
           id={listId}
           role="listbox"
-          className={cn(OPTION_LIST, 'absolute top-full right-0 mt-1')}
+          // 목록은 버튼보다 좁아지지 않되 가장 긴 항목만큼 넓어진다. 버튼 폭을 그대로
+          // 따라가면 날짜를 고른 뒤 "11.21"처럼 짧아진 버튼에 맞춰 항목이 두 줄로 깨진다.
+          className={cn(
+            OPTION_LIST,
+            'absolute top-full right-0 mt-1 w-max min-w-full',
+          )}
         >
           {options.map((option, i) => (
             <li
@@ -125,6 +130,7 @@ export function Select<T extends string>({
               onClick={() => pick(option)}
               className={cn(
                 OPTION_ROW,
+                'whitespace-nowrap',
                 optionStateClass({
                   selected: option.value === value,
                   active: i === active,
